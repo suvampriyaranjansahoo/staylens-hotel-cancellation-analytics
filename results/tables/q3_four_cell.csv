@@ -1,0 +1,5 @@
+cell,n,cancels,rate,ci_low,ci_high
+"Goa, Jun-Aug (slice S)",203,88,0.4335,0.3672,0.5023
+"Goa, other 9 months",663,138,0.2081,0.179,0.2407
+"Other 9 cities, Jun-Aug",2707,528,0.195,0.1806,0.2104
+"Other 9 cities, other 9 months",8088,1480,0.183,0.1747,0.1916

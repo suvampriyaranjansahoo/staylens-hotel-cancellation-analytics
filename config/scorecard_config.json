@@ -1,0 +1,56 @@
+{
+  "_comment": "Lever scorecard inputs. Edit here, then run `make scorecard`. Scores are 1 (poor) to 5 (strong); risk_score 5 = low risk. impact_score is computed from data (results/tables/q4_roadmap.csv), never typed. Each weight set must sum to 1. Every lever in the roadmap needs an entry here, and the reverse.",
+  "weight_sets": {
+    "base": {
+      "impact_score": 0.3,
+      "confidence": 0.3,
+      "controllability": 0.2,
+      "testability": 0.1,
+      "risk_score": 0.1
+    },
+    "equal": {
+      "impact_score": 0.2,
+      "confidence": 0.2,
+      "controllability": 0.2,
+      "testability": 0.2,
+      "risk_score": 0.2
+    },
+    "impact_only": {
+      "impact_score": 1.0,
+      "confidence": 0.0,
+      "controllability": 0.0,
+      "testability": 0.0,
+      "risk_score": 0.0
+    }
+  },
+  "judgment": {
+    "L1": {
+      "confidence": 3,
+      "controllability": 5,
+      "testability": 3,
+      "risk_score": 3,
+      "why": "Gap vs Direct at the same lead time survives re-weighting for tier, segment and property type; still observational. Platform configures OTA rate plans. A randomised test is infeasible, so a difference-in-differences rollout is used. Risks are demand loss and OTA pushback."
+    },
+    "L2": {
+      "confidence": 2,
+      "controllability": 3,
+      "testability": 1,
+      "risk_score": 3,
+      "why": "One city and one season; rain explains little of the surge, so the mechanism is unknown. Needs property partners. About 100 bookings per arm gives a minimum detectable effect near 19pp, so it cannot be tested cleanly."
+    },
+    "L3": {
+      "confidence": 3,
+      "controllability": 3,
+      "testability": 3,
+      "risk_score": 3,
+      "why": "Same mechanism as L1 with a smaller gap to Direct. Terms sit in travel-agent and corporate-portal contracts, which the platform controls less directly than OTA rate plans."
+    },
+    "L4": {
+      "confidence": 1,
+      "controllability": 2,
+      "testability": 2,
+      "risk_score": 4,
+      "why": "Loyalty tier is correlational: guests who join may differ in intent already, so a sign-up nudge need not make new members behave like existing ones. The platform cannot assign tiers, only encourage sign-up. Low direct downside."
+    }
+  }
+}

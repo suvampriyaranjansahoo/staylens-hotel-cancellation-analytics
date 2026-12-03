@@ -1,0 +1,4 @@
+version,n,platform_rate,goa_jja_rate,goa_jja_n,ota_long_rate,ota_long_n,direct_long_rate
+Analysis set (DQ1+DQ2+DQ3 excluded),11661,0.1916,0.4335,203,0.2682,1264,0.186
+DQ2 rows kept (DQ1+DQ3 excluded),11821,0.1915,0.439,205,0.2658,1313,0.189
+"Raw 12,000 rows",12000,0.1918,0.4429,210,0.2672,1336,0.19

@@ -1,0 +1,13 @@
+lead_group,booking_channel,size,sum,mean
+Short (2-7d),Corporate Portal,1082,200,0.1848
+Short (2-7d),Direct Website,721,90,0.1248
+Short (2-7d),OTA,1375,279,0.2029
+Short (2-7d),Travel Agent,835,134,0.1605
+Medium (15-25d),Corporate Portal,1134,219,0.1931
+Medium (15-25d),Direct Website,740,100,0.1351
+Medium (15-25d),OTA,1493,291,0.1949
+Medium (15-25d),Travel Agent,808,112,0.1386
+Long (40-90d),Corporate Portal,895,208,0.2324
+Long (40-90d),Direct Website,613,114,0.186
+Long (40-90d),OTA,1264,339,0.2682
+Long (40-90d),Travel Agent,701,148,0.2111

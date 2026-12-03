@@ -1,0 +1,9 @@
+property_city,imd_class,n,cancels,noshows,cancel_rate
+Goa,Dry / very light (<2.5 mm),547,117,15,0.21389396709323583
+Goa,Light (2.5-15.5),163,50,4,0.3067484662576687
+Goa,Moderate (15.6-64.4),124,42,3,0.3387096774193548
+Goa,Heavy+ (>=64.5),32,17,1,0.53125
+Manali,Dry / very light (<2.5 mm),372,85,7,0.22849462365591397
+Manali,Light (2.5-15.5),194,33,8,0.17010309278350516
+Manali,Moderate (15.6-64.4),128,32,1,0.25
+Manali,Heavy+ (>=64.5),1,0,0,0.0

@@ -1,0 +1,5 @@
+lever,n,cancels,rate,benchmark_rate,excess_cancels,pp_low,pp_mid,pp_high
+"L1  OTA, lead 40+ days: tiered refund",1264,339,0.2682,0.18597,103.93312,0.22282,0.44564,0.89129
+L2  Goa Jun-Aug: monsoon refund tier,180,76,0.42222,0.19505,40.89102,0.08767,0.17533,0.35066
+"L3  Other channels, lead 40+ days: same tiered refund",2167,454,0.20951,0.18597,51.00163,0.10934,0.21868,0.43737
+L4  Remaining tier-None guests: loyalty sign-up nudge,3753,727,0.19371,0.1488,168.56674,0.36139,0.72278,1.44556

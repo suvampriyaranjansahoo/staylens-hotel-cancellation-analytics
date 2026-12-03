@@ -1,0 +1,113 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # numpy/scipy pins in requirements.txt need Python 3.11+, so 3.10 is not supported.
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install pinned runtime + dev tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pip check
+      - name: Compile all scripts
+        run: python -m compileall -q analysis weather reports tools tests
+      - name: Lint (syntax errors + the full pyflakes set, blocking)
+        run: ruff check .
+      - name: Unit tests with line coverage (offline, synthetic fixtures; SQL re-run safety; results drift guard)
+        run: |
+          coverage run -m unittest discover -s tests -v
+          coverage report
+          coverage xml
+      - uses: actions/upload-artifact@v4
+        if: matrix.python-version == '3.12'
+        with:
+          name: coverage-xml
+          path: coverage.xml
+
+  pipeline:
+    # Full end-to-end run (analysis -> tests -> PDF/XLSX/PPTX). Needs data/raw/hotel_bookings.csv, which .gitignore excludes
+    # until data rights are confirmed, so this job only runs when the file is present in the checkout.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: data
+        run: |
+          if [ -f data/raw/hotel_bookings.csv ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; echo "::notice::data/raw/hotel_bookings.csv not in repo; end-to-end job skipped"; fi
+      - if: steps.data.outputs.present == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - if: steps.data.outputs.present == 'true'
+        run: |
+          pip install -r requirements.txt
+          make all
+      - if: steps.data.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: staylens-deliverables
+          path: deliverables/
+
+  postgres:
+    # Runs the PostgreSQL schema, triggers and checks on every push, so the status line in the report is proven here, not only claimed.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: stay_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: stay_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Re-run safety - schema and triggers applied twice on the same database
+        run: |
+          psql -v ON_ERROR_STOP=1 -f sql/schema.sql -f sql/triggers_postgres.sql -f sql/comments_postgres.sql
+          psql -v ON_ERROR_STOP=1 -f sql/schema.sql -f sql/triggers_postgres.sql -f sql/comments_postgres.sql
+      - name: Every table and column carries a COMMENT (5 tables + 35 columns)
+        run: test "$(psql -At -c "SELECT count(*) FROM pg_description d JOIN pg_class c ON c.oid = d.objoid WHERE c.relnamespace = 'public'::regnamespace AND c.relname IN ('customers','properties','bookings','reviews','dq_issues')")" -eq 40
+      - name: Schema, triggers and checks (expect 14 PASS, 0 FAIL)
+        run: |
+          psql -v ON_ERROR_STOP=1 -f sql/schema.sql -f sql/triggers_postgres.sql -f sql/tests/test_postgres.sql 2>&1 | tee pg_out.txt
+          test "$(grep -c 'PASS' pg_out.txt)" -eq 14
+          ! grep -q 'FAIL' pg_out.txt
+      - name: Teardown then rebuild
+        run: |
+          psql -v ON_ERROR_STOP=1 -f sql/teardown.sql
+          psql -v ON_ERROR_STOP=1 -f sql/schema.sql -f sql/triggers_postgres.sql -f sql/comments_postgres.sql
+      - id: data
+        name: Is the raw CSV in the checkout?
+        run: |
+          if [ -f data/raw/hotel_bookings.csv ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; echo "::notice::raw CSV not in repo; real-data PostgreSQL verification skipped"; fi
+      - if: steps.data.outputs.present == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Real data -> PostgreSQL -> compare with pandas (12 checks incl. both analytical queries and ETL re-run)
+        if: steps.data.outputs.present == 'true'
+        run: |
+          pip install -r requirements.txt
+          python tools/verify_postgres.py

@@ -1,0 +1,4 @@
+scope,n_bookings,n_clusters,n_exposed_clusters,bookings_per_cluster,rd_pp,naive_lo_pp,naive_hi_pp,boot_lo_pp,boot_hi_pp,ci_width_ratio,boot_p,n_boot,or_city_month,or_naive_lo,or_naive_hi,or_cluster_lo,or_cluster_hi,survives,verdict
+Pooled,1561,645,63,2.4202,14.4445,6.7382,22.7353,5.8264,22.9395,1.0698,0.0004,5000,1.9937,1.3521,2.9395,1.3646,2.9128,True,association survives day-level clustering
+Goa,866,333,31,2.6006,21.1972,10.529,32.1956,9.3124,33.6597,1.1237,0.0004,5000,,,,,,True,association survives day-level clustering
+Manali,695,312,32,2.2276,5.4848,-4.3693,17.7778,-5.6473,16.1405,0.9838,0.3312,5000,,,,,,False,cannot be told apart from no effect once days are the unit of analysis

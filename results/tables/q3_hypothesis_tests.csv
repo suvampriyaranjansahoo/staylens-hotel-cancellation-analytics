@@ -1,0 +1,6 @@
+hypothesis,rest_rate_pct,expected_rate_pct,observed_rate_pct,explained_share_pct
+H1 lead time mix,18.73,18.89,43.35,0.67
+H2 channel mix,18.73,18.77,43.35,0.18
+Extra: loyalty-tier mix,18.73,18.56,43.35,-0.69
+Extra: segment mix,18.73,18.72,43.35,-0.05
+Combined lead x channel x tier mix,18.73,18.12,43.35,-2.48

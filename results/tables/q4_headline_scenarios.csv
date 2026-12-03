@@ -1,0 +1,4 @@
+scenario,capture_of_gap,demand_lost,cancellations_removed,platform_rate_cut_pp,stress_pp_if_lost_were_completed,breakeven_demand_loss,pct_of_5pp_target,revenue_at_risk_Rs,revenue_at_risk_pct_platform
+LOW: close 25% of the gap; downside 15% demand loss,0.25,0.15,25.9833,0.2228,-0.0901,0.1073,4.4564,3931458.1425,1.3641
+MID: close 50% of the gap; downside 10% demand loss,0.5,0.1,51.9666,0.4456,0.2406,0.2146,8.9129,2620972.095,0.9094
+HIGH: close 100% (OTA matches Direct); downside 5% demand loss,1.0,0.05,103.9331,0.8913,0.7917,0.4292,17.8258,1310486.0475,0.4547

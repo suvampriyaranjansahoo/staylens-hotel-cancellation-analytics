@@ -1,0 +1,4 @@
+slice,n,cancels,rate,share_of_all_cancels_pct,excess_vs_12pct,pp_if_fixed_to_12pct,pp_if_all_cancels_removed
+Goa Jun,54,27,0.5,1.2086,20.52,0.176,0.2315
+Goa Aug,84,37,0.4405,1.6562,26.92,0.2309,0.3173
+Goa Jul,65,24,0.3692,1.0743,16.2,0.1389,0.2058

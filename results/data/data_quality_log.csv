@@ -1,0 +1,16 @@
+check,rows,treatment,pct_of_12000
+DQ1 invalid stay (checkout <= checkin),120,"Exclude from analysis (valid_core, valid_strict)",1.0
+   of which checkout == checkin,70,,0.58
+   of which checkout < checkin,50,,0.42
+DQ2 booking before signup,163,Excluded from valid_strict; kept in valid_core (sensitivity),1.36
+DQ3 zero rooms,60,Exclude (all carry total_amount = 0),0.5
+Rows failing any of DQ1/DQ2/DQ3,339,valid_strict = remaining rows,2.82
+Rows failing DQ1 or DQ3 only,179,valid_core = remaining rows,1.49
+DQ5 review on Cancelled booking,50,Rating ignored in rating stats; booking still counted as a cancellation,0.42
+DQ6 Corporate rows with a rating (1-10 scale),1287,Normalised to 5-point scale (rating / 2),10.72
+DQ7 loyalty tier == None (kept as a real value),5571,keep_default_na=False,46.42
+DQ8 non-Completed rows (Cancelled + No-Show),2667,Excluded from realized revenue,22.22
+Extra: total_amount != adr*nights*rooms - discount,20,All are DQ3 rows; identity holds on every other row,0.17
+Extra: nights != checkout - checkin,120,Exactly the DQ1 rows,1.0
+Extra: review dated before checkout,4,Informational; not excluded,0.03
+Extra: lead_days > 90 (all are DQ2 rows),129,DQ2 exclusion also removes the lead-time outliers,1.08

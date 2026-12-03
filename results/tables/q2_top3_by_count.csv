@@ -1,0 +1,5 @@
+slice,n,cancels,rate,share_of_all_cancels_pct,excess_vs_12pct,pp_if_fixed_to_12pct,pp_if_all_cancels_removed
+Goa Aug,84,37,0.4405,1.6562,26.92,0.2309,0.3173
+Pune Feb,150,37,0.2467,1.6562,19.0,0.1629,0.3173
+Chennai Aug,165,37,0.2242,1.6562,17.2,0.1475,0.3173
+Pune Nov,169,37,0.2189,1.6562,16.72,0.1434,0.3173

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "staylens"
+description = "Hotel cancellation analytics: data quality, drivers, SQL verification, weather inference and executive reporting"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+version = "0.1.0"
+dynamic = ["dependencies"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = "requirements.txt" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# Tool configuration only (the project is a set of scripts, not an installable package).
+[tool.ruff]
+target-version = "py311"
+extend-exclude = ["results", "deliverables"]
+
+[tool.ruff.lint]
+# Blocking set = syntax errors plus the whole pyflakes family (undefined names, unused imports/variables, redefinitions).
+# The full configured pyflakes set is blocking in continuous integration.
+select = ["E9", "F"]
+
+[tool.coverage.run]
+source = ["src/staylens", "tools"]
+
+[tool.coverage.report]
+show_missing = false
+skip_empty = true

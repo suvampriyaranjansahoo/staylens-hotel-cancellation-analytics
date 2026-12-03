@@ -1,0 +1,11 @@
+metric,value
+holds,True
+failed,
+or_city_adjusted,1.588
+or_lo,1.2486
+or_hi,2.0196
+cities_tested,9
+cities_positive,6
+month_interaction_p,0.1455
+verdict,The OTA-Direct gap replicates in every key stratum and survives a city control.
+drift_reading,no evidence that the gap drifts across months (but one year of data has little power for this)

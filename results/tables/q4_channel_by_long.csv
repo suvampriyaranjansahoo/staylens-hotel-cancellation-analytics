@@ -1,0 +1,9 @@
+booking_channel,long,n,cancels,rate
+Corporate Portal,Long 40+,895,208,0.2324
+Corporate Portal,Short <40,2216,419,0.1891
+Direct Website,Long 40+,613,114,0.186
+Direct Website,Short <40,1461,190,0.13
+OTA,Long 40+,1264,339,0.2682
+OTA,Short <40,2868,570,0.1987
+Travel Agent,Long 40+,701,148,0.2111
+Travel Agent,Short <40,1643,246,0.1497

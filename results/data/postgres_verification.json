@@ -1,0 +1,181 @@
+{
+  "server_version": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+  "verified_utc": "2026-12-03",
+  "csv_rows": 12000,
+  "table_counts": {
+    "customers": 800,
+    "properties": 60,
+    "bookings": 11661,
+    "reviews": 4949,
+    "dq_issues": 393
+  },
+  "all_passed": true,
+  "checks": [
+    {
+      "check": "staging rows",
+      "postgres": 12000,
+      "expected": 12000,
+      "ok": true
+    },
+    {
+      "check": "loyalty tier 'None' kept as text (DQ7)",
+      "postgres": 5571,
+      "expected": 5571,
+      "ok": true
+    },
+    {
+      "check": "ETL re-run leaves counts unchanged",
+      "postgres": {
+        "customers": 800,
+        "properties": 60,
+        "bookings": 11661,
+        "reviews": 4949,
+        "dq_issues": 393
+      },
+      "expected": {
+        "customers": 800,
+        "properties": 60,
+        "bookings": 11661,
+        "reviews": 4949,
+        "dq_issues": 393
+      },
+      "ok": true
+    },
+    {
+      "check": "rows in customers",
+      "postgres": 800,
+      "expected": 800,
+      "ok": true
+    },
+    {
+      "check": "rows in properties",
+      "postgres": 60,
+      "expected": 60,
+      "ok": true
+    },
+    {
+      "check": "rows in bookings",
+      "postgres": 11661,
+      "expected": 11661,
+      "ok": true
+    },
+    {
+      "check": "rows in reviews",
+      "postgres": 4949,
+      "expected": 4949,
+      "ok": true
+    },
+    {
+      "check": "rows in dq_issues",
+      "postgres": 393,
+      "expected": 393,
+      "ok": true
+    },
+    {
+      "check": "A_Q1 cities returned",
+      "postgres": 10,
+      "expected": 10,
+      "ok": true
+    },
+    {
+      "check": "A_Q1 top property per city",
+      "postgres": [
+        [
+          "Bangalore",
+          2
+        ],
+        [
+          "Chennai",
+          53
+        ],
+        [
+          "Delhi",
+          49
+        ],
+        [
+          "Goa",
+          23
+        ],
+        [
+          "Jaipur",
+          30
+        ],
+        [
+          "Kochi",
+          1
+        ],
+        [
+          "Manali",
+          10
+        ],
+        [
+          "Mumbai",
+          11
+        ],
+        [
+          "Pune",
+          34
+        ],
+        [
+          "Udaipur",
+          6
+        ]
+      ],
+      "expected": [
+        [
+          "Bangalore",
+          2
+        ],
+        [
+          "Chennai",
+          53
+        ],
+        [
+          "Delhi",
+          49
+        ],
+        [
+          "Goa",
+          23
+        ],
+        [
+          "Jaipur",
+          30
+        ],
+        [
+          "Kochi",
+          1
+        ],
+        [
+          "Manali",
+          10
+        ],
+        [
+          "Mumbai",
+          11
+        ],
+        [
+          "Pune",
+          34
+        ],
+        [
+          "Udaipur",
+          6
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "check": "A_Q1 revenue within 0.01",
+      "postgres": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "check": "A_Q2 customers with average gap < 30 days",
+      "postgres": 419,
+      "expected": 419,
+      "ok": true
+    }
+  ]
+}
