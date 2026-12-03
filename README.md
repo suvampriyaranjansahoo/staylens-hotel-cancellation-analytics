@@ -1,103 +1,119 @@
-# StayLens — Hotel Cancellation Analytics & Intervention Planning
+# StayLens: Hotel Cancellation Analytics & Intervention Planning
 
-**A reproducible analytics case study combining Python, SQL, statistical inference, intervention economics and executive reporting.**
+**An end-to-end, reproducible analytics case study: data quality, cancellation drivers, SQL verification (SQLite and PostgreSQL), statistical inference, intervention sizing and executive reporting, built on a 12,000-row hotel booking extract.**
 
-StayLens analyzes a supplied 12,000-row hotel booking extract. It builds an auditable data-quality layer, measures cancellation patterns across destination/channel/lead time, verifies relational transformations in SQLite, evaluates an observational weather association with date-clustered bootstrap inference, and translates the findings into a pilot design and business scenarios.
+> **Read this first.** Every finding here is a *descriptive association*, not a causal effect. Scenario numbers are assumption-based sensitivities, not forecasts. The provenance and redistribution rights of the booking extract are unconfirmed, so the raw data is **not** in this repository ([`data/README.md`](data/README.md)).
 
-> **Evidence standard:** historical differences are descriptive associations, not proof of causality. Scenario outputs are assumptions-based sensitivities, not forecasts. Dataset provenance and redistribution rights have not been established; see [`data/README.md`](data/README.md).
+## What this project answers
 
-## Executive readout
+Where should a hotel marketplace focus cancellation-risk management, and how should it test whether an intervention works?
 
-| Question | Current result | Correct interpretation |
-|---|---|---|
-| Platform baseline | **19.16%** cancellations (2,234 / 11,661 strict rows) | Descriptive rate on the DQ1–DQ3 strict population; No-Shows are separate. |
-| Seasonal hotspot | **Goa Jun–Aug: 43.3%** (88 / 203) vs **18.7%** across all other bookings | High-rate but narrow slice; not a causal seasonal effect. |
-| Candidate segment | **OTA 40+ days: 26.8%** (339 / 1,264) vs **Direct 40+ days: 18.6%** (114 / 613) | Observed gap; modeled scenarios span **0.2–0.9 pp** (not a forecast); the 40-day threshold is exploratory and Direct is not a randomized counterfactual. |
-| Weather association | Heavy-rain check-in days: **37.2% vs 22.7%**, +14.4 pp raw difference | Holm-adjusted p = **0.0005**; day-cluster bootstrap 95% CI: **+5.8 to +22.9 pp**; observational, two-city exposure match. |
-| Data quality | **339 / 12,000** rows flagged by DQ1–DQ3 union | Rows are flagged and retained in audit outputs; strict analysis excludes them. |
+## Key findings
+
+All figures use the *strict* population (11,661 of 12,000 rows, after the DQ1–DQ3 exclusions). No-shows are reported separately and are not counted as cancellations.
+
+| # | Finding | Result | How to read it |
+|---|---|---|---|
+| 1 | Platform baseline | **19.16%** cancelled (2,234 / 11,661) | Descriptive rate. |
+| 2 | Goa, Jun–Aug | **43.3%** (88 / 203) vs **18.7%** across all other bookings | A high-rate but narrow slice (1.74% of volume), found after inspecting a city × month heatmap. Not a proven seasonal effect. |
+| 3 | OTA bookings made 40+ days ahead | **26.8%** (339 / 1,264) vs **18.6%** for Direct at 40+ days (114 / 613) | City-adjusted odds ratio 1.59 (95% CI 1.25–2.02). Direct is not a randomised counterfactual. Modelled scenarios shift the platform rate by **0.2–0.9 pp**. |
+| 4 | Heavy-rain check-in days (Goa and Manali) | **37.2% vs 22.7%**, +14.4 pp | Holm-adjusted p = **0.0005**; day-clustered bootstrap 95% CI **+5.8 to +22.9 pp**. Observational. See the caveats below. |
+| 5 | Data quality | **339 / 12,000** rows flagged by the DQ1–DQ3 union | Flagged rows are kept in the audit output and excluded from the strict analysis. |
+
+### Caveats that matter for each finding
+
+- **The weather result is mostly a Goa result.** Goa alone is +21.2 pp. Manali is +5.5 pp with a 95% interval of −5.6 to +16.1, so it cannot be distinguished from zero. Within Goa in Jun–Aug the difference is +9.5 pp (p = 0.24). The rain finding and the Goa hotspot overlap and are not independent evidence. Only 63 check-in dates are "heavy-rain" dates.
+- **The 40-day threshold is a natural boundary, not a tuned optimum.** `lead_days` takes only seven values (2, 7, 15, 25, 40, 60, 90). Rates are flat at about 17–18% up to 25 days, then step to 24.9% at 40 days. The cut-point was still chosen after looking at the data, so the gap may be slightly optimistic.
+- **Weather is measured on the check-in date**, from a roughly 25 km ERA5 grid, not what the guest saw when deciding to cancel. The extract has no cancellation timestamps.
+- **The pilot, as currently sized, is underpowered.** A 26-week randomised test (316 bookings per arm at this extract's volume) can only detect a 9.5 pp drop, which is larger than the entire 8.2 pp OTA–Direct gap. Detecting a 4 pp drop would take about 142 weeks at this volume. Re-size with real platform volume before committing (`results/tables/q4_pilot_mde.csv`, `q4_pilot_power.csv`).
+- **The 12% "industry benchmark"** used in some charts is a project assumption without a cited source.
+- **The economics are stress tests.** They do not estimate price elasticity, rebooking, contribution margin, lifetime value or partner response.
 
 ## Deliverables
 
-Generated by `make deliverables` after the pipeline has run:
+Pre-built, generated from the files in `results/`:
 
-- [`deliverables/executive_analytics.xlsx`](deliverables/executive_analytics.xlsx) — executive snapshot, KPI definitions, cancellation drivers, weather inference, formula-driven scenario assumptions, pilot design, DQ log and data dictionary.
-- [`deliverables/analytical_report.pdf`](deliverables/analytical_report.pdf) — evidence-led report with uncertainty, caveats and operational recommendations.
-- [`deliverables/stakeholder_briefing.pptx`](deliverables/stakeholder_briefing.pptx) — concise stakeholder/recruiter narrative.
+| File | Contents |
+|---|---|
+| [`deliverables/analytical_report.pdf`](deliverables/analytical_report.pdf) | Five-page evidence-led report with uncertainty and recommendations |
+| [`deliverables/executive_analytics.xlsx`](deliverables/executive_analytics.xlsx) | KPI definitions, drivers, weather inference, scenario assumptions, pilot design, DQ log, data dictionary |
+| [`deliverables/stakeholder_briefing.pptx`](deliverables/stakeholder_briefing.pptx) | 11-slide stakeholder narrative |
 
 ## Data availability
 
-The raw booking extract and row-level derived booking files are **not committed** to this public repository because its provenance, licence, privacy treatment, and redistribution rights have not been confirmed. To reproduce the booking-level analyses, obtain an authorized copy and place it at `data/raw/hotel_bookings.csv`. See [`data/README.md`](data/README.md). Aggregated derived outputs are retained as reference artifacts; they should not be mistaken for a substitute for the source data.
+The raw booking extract and every row-level derived file (the cleaned CSV, the booking-level weather join and the SQLite database) are **not published**. Aggregate outputs under `results/` are kept as reference artefacts. To reproduce the booking-level analysis, obtain an authorised copy and place it at `data/raw/hotel_bookings.csv`. The owner attestation (source, licence, privacy treatment, real vs. synthetic) is still open in [`data/README.md`](data/README.md).
 
 ## Quick start
 
-Python 3.11 or 3.12 (the pinned numpy/scipy need 3.11+; CI tests both).
+Python 3.11 or 3.12 (CI runs both).
 
 ```bash
-python -m venv .venv
-# macOS/Linux
-source .venv/bin/activate
-# Windows PowerShell: .venv\\Scripts\\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt          # exact pins; add requirements-dev.txt for ruff + coverage
+python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt                    # pinned runtime + ruff + coverage
 
-# Place the supplied file at data/raw/hotel_bookings.csv
-make all                                 # analysis -> docs -> tests -> PDF/XLSX/PPTX; stops at the first failure
-make help                                # every target
+# Works without the raw data
+make test          # unit suite; data-dependent tests skip themselves when the CSV is absent
+make lint          # ruff: syntax errors + full pyflakes set
+
+# Needs data/raw/hotel_bookings.csv
+make all           # quality -> drivers -> SQL -> sizing -> scorecard -> robustness -> weather -> monitor -> docs -> tests -> deliverables
+make reproduce     # clean-room rebuild; compares every result CSV
+make help          # all targets
 ```
 
-`make all` runs data quality, cancellation drivers, SQL/SQLite verification (including a re-run-safety check), intervention sizing, scorecard, robustness, weather inference, the weekly monitor prototype, generated docs, the test suite and the three executive deliverables. Weather uses committed cache files where available; a cache refresh may require internet access.
+The weather step reads committed ERA5 cache files in `data/external/era5/`, so it runs offline. A cache refresh needs internet. Each step also runs as a module, for example `PYTHONPATH=src python -m staylens.analysis.data_quality <csv>`, or after `pip install -e .`.
 
-Other targets: `make test` (also records the pass count the report quotes), `make lint`, `make coverage` (coverage.py) or `make coverage-lite` (indicative, no extra package), `make check`, `make pg-verify` (real data into PostgreSQL, compared with pandas), `make reproduce` (clean-room rebuild and comparison of every result CSV), `make clean`, `make lock` (writes `requirements.lock` from a clean venv; needs internet), `make dashboard` (optional Streamlit explorer, see `requirements-dashboard.txt`).
-
-## Repository map
+## How it is built
 
 ```text
-src/staylens/              The Python package (import staylens; run steps as modules)
-  paths.py                 Project root, found once, used everywhere
-  analysis/                data_quality (importable, with a data contract), cancellation_drivers,
-                           sql_verify, intervention_sizing, robustness, scorecard,
-                           stats_core (shared maths, cross-checked in tests)
-  weather/                 impact.py: ERA5 merge, thresholds, date-cluster inference
-  reporting/               deliverables.py: workbook, PDF report and stakeholder deck builder
-  dashboard/               Optional Streamlit explorer (kpis.py is unit-tested)
-config/                    scorecard_config.json: lever weights, scores and reasons (edit, don't recode)
-sql/                       Re-runnable schema, transactional ETL, one file per query in queries/,
-                           triggers, COMMENT ON data dictionary, teardown (see sql/README.md)
-data/raw/                  Supplied booking extract (git-ignored by default)
-data/external/era5/        Cached ERA5 weather responses (lets the weather step run offline)
-tests/                     Python, SQLite, PostgreSQL-evidence, weather and result-consistency tests
-tools/                     Development utilities: test recorder, docs generator, weekly monitor,
-                           PostgreSQL verifier, clean-room reproduction check, coverage-lite
-results/                   Generated: data/, tables/, weather/, figures/ (catalogued in results/README.md)
-deliverables/              Generated: executive workbook, analytical PDF and stakeholder deck
-docs/                      Methodology, data dictionary, architecture, monitoring/rollout, reviewer guide,
-                           weather write-up, audits/ (history)
+src/staylens/
+  paths.py                 project root, resolved once
+  analysis/                data_quality (validated data contract), cancellation_drivers, sql_verify,
+                           intervention_sizing, robustness, scorecard, stats_core (shared, cross-checked maths)
+  weather/                 impact module: ERA5 merge, city-specific P90 thresholds, date-cluster bootstrap
+  reporting/               deliverables module: workbook, PDF and deck, all numbers read from results/
+  dashboard/               optional Streamlit explorer (kpis.py is unit-tested)
+config/scorecard_config.json  lever weights and judgement scores with reasons (edit, don't recode)
+sql/                       schema, transactional ETL, triggers, one file per query, COMMENT ON data dictionary
+tests/                     Python, SQLite, PostgreSQL-evidence, weather and drift-guard tests
+tools/                     docs generator, weekly p-chart monitor, PostgreSQL verifier, clean-room reproducer
+docs/                      methodology, data dictionary, architecture, rollout, reviewer guide
 ```
 
-Run any step on its own with `make <target>` (for example `make quality`), or as a module: `PYTHONPATH=src python -m staylens.analysis.data_quality`. `pip install -e .` also works and removes the need for `PYTHONPATH`.
+Design choices worth knowing:
 
-## Statistical interpretation
+- **Auditable data quality.** Rules DQ1–DQ8 flag rows rather than silently dropping them, and overlapping rule counts are reported alongside their union.
+- **No typed-in numbers in reports.** The PDF, deck and workbook read from `results/`, and a drift-guard test fails if a headline figure is hard-coded.
+- **Re-run-safe SQL.** Schema, triggers and ETL can be applied twice with unchanged counts, in both SQLite and PostgreSQL.
+- **Hand-written statistics, cross-checked.** Logistic regression, Wilson intervals and power calculations are tested against closed forms, a scipy optimiser and Monte-Carlo simulation. Two optional `statsmodels` comparisons are skipped unless it is installed.
+- **Judgement is explicit.** Scorecard confidence and risk scores are analyst opinions stored with reasons, with three weight sets showing what you would have to believe for another lever to rank first.
 
-- **Goa Jun–Aug:** report as a high-rate descriptive slice. A single-year extract without multiple pre-periods cannot validate parallel trends for a causal DiD interpretation.
-- **OTA 40+ days:** report as a candidate intervention segment. The threshold was selected after examining the same data, so the observed gap is subject to selection/threshold optimism. A randomized pilot is preferred.
-- **Weather:** exposure is daily precipitation on check-in date for Goa and Manali. The project resamples whole check-in dates (5,000 replicates) to account for shared daily exposure. This addresses within-date dependence but does not solve exposure timing mismatch, residual confounding or limited geographic coverage.
-- **Economics:** modelled cancellation reductions and demand-loss scenarios are sensitivities. They do not estimate price elasticity, rebooking, contribution margin, customer lifetime value or partner response.
+## Verification status
 
-See [`docs/METHODOLOGY_AND_LIMITATIONS.md`](docs/METHODOLOGY_AND_LIMITATIONS.md) for assumptions and recommended next steps.
+Measured on 2026-12-03 in the full build, with the raw data present (details: [`docs/implementation_review.md`](docs/implementation_review.md)):
 
-## Validation snapshot
+- `make all` exits 0. The suite has 135 tests, none failing.
+- A clean-room rebuild reproduces all 34 result CSVs byte-identically.
+- PostgreSQL 16: schema, triggers and comments apply twice; 14/14 SQL checks and 12/12 real-data comparisons pass ([`results/data/postgres_verification.json`](results/data/postgres_verification.json)).
+- The headline figures above were recomputed independently from the booking data and match.
 
-Measured on 2026-12-03 (details and caveats: [`docs/implementation_review.md`](docs/implementation_review.md)):
+In this public snapshot, without the raw CSV, `make test` still passes, with the data-dependent tests skipped.
 
-- `make all` exits 0; the unit suite has 135 tests, 0 failing (the exact count the report quotes is in `results/data/test_summary.json`). Two optional comparisons against `statsmodels` are skipped because it is not a dependency.
-- **Clean-room rebuild:** from a copy with no `results/` or `deliverables/`, `make all` regenerates all 34 result CSVs byte-identically (`make reproduce`).
-- **PostgreSQL 16.15:** schema, triggers and comments apply twice; 14/14 SQL checks pass; the real extract loads via `\copy`, the ETL re-runs without changing counts, and both analytical queries match pandas (12/12 checks; `results/data/postgres_verification.json`).
-- Headline figures (19.16%, 43.3% vs 18.7%, 26.8% vs 18.6%, 103.9 excess cancellations) were recomputed from the raw CSV by independent code and match.
-- **Not verified:** a run on GitHub Actions; installation from the exact pins in `requirements.txt` (the build used newer library versions and there is no `requirements.lock` yet); a launch of the real Streamlit page (it was executed against a stub); coverage.py coverage (indicative in-process figure: 41.5%, importable modules mostly above 80%); a review by a second person.
+**Not yet verified:** a GitHub Actions run; installation from the exact pins (no lock file yet, `make lock` needs internet); a launch of the real Streamlit page; coverage.py coverage (indicative in-process figure is about 41%); independent comparison of the weather bootstrap against `statsmodels`; review by a second person ([`docs/REVIEWER_GUIDE.md`](docs/REVIEWER_GUIDE.md)).
 
-## License and data rights
+## Known limitations and next steps
 
-The MIT license applies to project code. It does not grant rights to the booking extract or third-party weather data. Confirm data rights before public distribution.
+1. Settle data provenance and privacy, then decide whether the extract can be published.
+2. Re-size the pilot with real platform volume and finance inputs (contribution margin, refund cost, rebooking rate).
+3. Pre-register the pilot (eligibility, outcome window, MDE, stopping rules, intention-to-treat analysis).
+4. Obtain cancellation timestamps, so weather and policy exposure can be measured at the time of the decision.
+5. Add a lock file and a green CI run, then raise test coverage on the script-style analysis steps.
+
+More detail: [`docs/METHODOLOGY_AND_LIMITATIONS.md`](docs/METHODOLOGY_AND_LIMITATIONS.md), [`docs/MONITORING_AND_ROLLOUT.md`](docs/MONITORING_AND_ROLLOUT.md), [`docs/PIPELINE_ARCHITECTURE.md`](docs/PIPELINE_ARCHITECTURE.md), [`docs/AI_ASSISTANCE.md`](docs/AI_ASSISTANCE.md).
+
+## License
+
+MIT for the project code. It does not grant any rights to the booking extract or to third-party weather data (ERA5 via Open-Meteo); confirm data rights before redistribution.
 
 ## Author
 

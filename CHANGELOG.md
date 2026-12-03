@@ -1,5 +1,12 @@
 # Project history
 
+## 3 December 2026 — Public-snapshot fixes
+
+- Removed the row-level SQLite database and the generated test summary from the public snapshot; `.gitignore` now blocks `*.sqlite` and `*.db` everywhere.
+- `test_results_consistency` now skips when the row-level clean CSV is absent, so a fresh clone passes (135 tests, 12 skipped without the raw data).
+- CI compile step now checks `src tools tests` (it pointed at folders that no longer exist).
+- README rewritten: per-finding caveats, pilot-sizing warning, verification status and quick start for a checkout without the raw data.
+
 ## 3 December 2026 — Repository organization and publication readiness
 
 - Replaced opaque SQL query filenames with names describing the business question.

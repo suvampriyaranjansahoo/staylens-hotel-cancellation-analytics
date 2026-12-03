@@ -23,7 +23,7 @@ jobs:
           pip install -r requirements-dev.txt
           pip check
       - name: Compile all scripts
-        run: python -m compileall -q analysis weather reports tools tests
+        run: python -m compileall -q src tools tests
       - name: Lint (syntax errors + the full pyflakes set, blocking)
         run: ruff check .
       - name: Unit tests with line coverage (offline, synthetic fixtures; SQL re-run safety; results drift guard)

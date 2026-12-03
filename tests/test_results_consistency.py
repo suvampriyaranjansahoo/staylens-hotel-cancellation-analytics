@@ -7,7 +7,9 @@ def read(*p):
     with open(os.path.join(ROOT,*p),encoding='utf-8') as f:return f.read()
 def table(*p):return pd.read_csv(os.path.join(ROOT,*p))
 
-@unittest.skipUnless(os.path.exists(os.path.join(ROOT,'results','tables','q4_roadmap.csv')),'results/ not present')
+_NEEDED=[os.path.join(ROOT,'results','tables','q4_roadmap.csv'),
+         os.path.join(ROOT,'results','data','hotel_bookings_clean.csv')]   # row-level file is not published; run `make quality` locally
+@unittest.skipUnless(all(os.path.exists(f) for f in _NEEDED),'needs results/tables/q4_roadmap.csv and results/data/hotel_bookings_clean.csv (run `make all` with the raw CSV)')
 class TestReadmeNumbers(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
